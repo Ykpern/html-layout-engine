@@ -1,0 +1,14 @@
+[
+  {
+    "id": "baseline",
+    "scenario": {
+      "html": "<main><div id='a'><b>Hi</b></div><p id='a'>World</p><img></main>"
+    }
+  },
+  {
+    "id": "repeat",
+    "scenario": {
+      "html": "<main><div id='a'><b>Hi</b></div><p id='a'>World</p><img></main>"
+    }
+  }
+]
