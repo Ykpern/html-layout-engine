@@ -8,20 +8,29 @@ Building a document tree is the first step toward rendering markup. Despite the 
 
 The markup parser extracts tags, nesting and text. The independent outline streams start and end events, treats known void tags specially and tracks parent labels, depth, repeated IDs and remaining unclosed tags.
 
+### Streaming document outline
+
+The outline tracks nesting using a stack, handles a limited void-element list and records repeated IDs from start-tag attributes.
+
 ```mermaid
 flowchart TD
-    A["HTML source text"]
-    B["Parse markup tree summary"]
-    C["Build parent and depth outline"]
-    D["Structural diagnostics"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["HTML input"] --> B["Stream parser events"]
+    B --> C{"Event kind"}
+    C -->|Start tag| D["Capture parent and current depth"]
+    D --> E{"ID attribute already recorded?"}
+    E -->|Yes| F["Add duplicate ID"]
+    E -->|No| G["Update ID inventory if present"]
+    F --> H{"Void element?"}
+    G --> H
+    H -->|Yes| B
+    H -->|No| I["Push tag onto stack"]
+    I --> B
+    C -->|End tag| J{"Matching tag in stack?"}
+    J -->|Yes| K["Pop matching tag and nested suffix"]
+    J -->|No| B
+    K --> B
+    C -->|End of input| L["Return nodes, max depth and unclosed tags"]
 ```
-
-The two branches use the same input. `dom_outline.py` contributes its own findings to the report assembled by `layout_report.py`, so the results can be inspected side by side.
 
 ## Getting started
 
